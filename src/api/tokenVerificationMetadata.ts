@@ -5,6 +5,7 @@ export type TokenVerificationMetadata = {
     verifierKey: string
     issuer: string
     fallbackVerifierKey?: string
+    alg?: string
 }
 
 const ENDPOINT_PATH = "/api/v1/token_verification_metadata"
