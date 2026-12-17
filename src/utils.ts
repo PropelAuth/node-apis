@@ -87,6 +87,8 @@ function processKeys(obj: any): any {
             newKey = "userInheritedRolesPlusCurrentRole"
         } else if (key === "additional_roles") {
             newKey = "userAssignedAdditionalRoles"
+        } else if (key === "require_2fa_by") {
+            newKey = "require2faBy"
         } else {
             newKey = camelCase(key)
         }
