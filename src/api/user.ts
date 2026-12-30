@@ -8,7 +8,7 @@ import {
 } from "../exceptions"
 import { httpRequest } from "../http"
 import { CreatedUser, SocialLoginToken, SocialLoginTokenProvider, SocialLoginTokensResponse, UserMetadata } from "../user"
-import { formatQueryParameters, isValidId, parseSnakeCaseToCamelCase } from "../utils"
+import { formatQueryParameters, isValidId, isValidPathSegmentName, parseSnakeCaseToCamelCase } from "../utils"
 
 const ENDPOINT_PATH = "/api/backend/v1/user"
 
@@ -240,6 +240,9 @@ export async function fetchFreshTokenFromProvider(
     if (!isValidId(userId)) {
         return Promise.resolve(null)
     }
+    if (!isValidPathSegmentName(provider)) {
+        throw new Error("provider is not a valid provider name")
+    }
 
     const httpResponse = await httpRequest(
         authUrl,
@@ -267,6 +270,10 @@ export function fetchBatchUserMetadata(
     keyFunction: (x: UserMetadata) => string,
     includeOrgs?: boolean
 ): Promise<{ [key: string]: UserMetadata }> {
+    if (!isValidPathSegmentName(type)) {
+        return Promise.reject(new Error("type is not a valid batch lookup type"))
+    }
+
     const queryString = includeOrgs ? formatQueryParameters({ include_orgs: includeOrgs }) : ""
     const jsonBody = { [type]: values }
     return httpRequest(

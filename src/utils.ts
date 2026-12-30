@@ -11,6 +11,13 @@ export function isValidHex(id: string): boolean {
     return hexRegex.test(id)
 }
 
+// Fixed route names such as "google" or "user_ids".
+const pathSegmentNameRegex = /^[a-zA-Z_-]+$/
+
+export function isValidPathSegmentName(name: string): boolean {
+    return pathSegmentNameRegex.test(name)
+}
+
 export function removeBearerIfExists(token: string): string {
     if (!token) {
         return token
