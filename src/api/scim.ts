@@ -1,7 +1,7 @@
 import { RateLimitedException } from "../exceptions"
 import { httpRequest } from "../http"
 import { ScimGroupResultPage, ScimGroup, FetchOrgScimGroupsRequest, FetchScimGroupRequest } from "../scim"
-import { formatQueryParameters, parseSnakeCaseToCamelCase } from "../utils"
+import { formatQueryParameters, isValidId, parseSnakeCaseToCamelCase } from "../utils"
 
 const SCIM_GROUPS_PATH = "/api/backend/v1/scim"
 
@@ -11,6 +11,10 @@ export function fetchOrgScimGroups(
     integrationApiKey: string,
     fetchOrgScimGroupsRequest: FetchOrgScimGroupsRequest
 ): Promise<ScimGroupResultPage> {
+    if (!isValidId(fetchOrgScimGroupsRequest.orgId)) {
+        return Promise.reject(new Error("orgId is not a valid ID"))
+    }
+
     const request = {
         page_size: fetchOrgScimGroupsRequest.pageSize,
         page_number: fetchOrgScimGroupsRequest.pageNumber,
@@ -43,6 +47,14 @@ export function fetchScimGroup(
     integrationApiKey: string,
     fetchScimGroupRequest: FetchScimGroupRequest
 ): Promise<ScimGroup> {
+    const { orgId, groupId } = fetchScimGroupRequest
+    if (!isValidId(orgId)) {
+        return Promise.reject(new Error("orgId is not a valid ID"))
+    }
+    if (!isValidId(groupId)) {
+        return Promise.reject(new Error("groupId is not a valid ID"))
+    }
+
     const request = {
         members_page_size: fetchScimGroupRequest.membersPageSize,
         members_page_number: fetchScimGroupRequest.membersPageNumber,
@@ -51,7 +63,7 @@ export function fetchScimGroup(
     return httpRequest(
         authUrl,
         integrationApiKey,
-        `${SCIM_GROUPS_PATH}/${fetchScimGroupRequest.orgId}/groups/${fetchScimGroupRequest.groupId}?${queryString}`,
+        `${SCIM_GROUPS_PATH}/${orgId}/groups/${groupId}?${queryString}`,
         "GET"
     ).then((httpResponse) => {
         if (httpResponse.statusCode === 401) {

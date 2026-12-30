@@ -127,6 +127,10 @@ export function fetchSamlSpMetadata(
     integrationApiKey: string,
     orgId: string
 ): Promise<FetchSamlSpMetadataResponse> {
+    if (!isValidId(orgId)) {
+        return Promise.reject(new Error("orgId is not a valid ID"))
+    }
+
     const path = BASE_ENDPOINT_PATH + `/saml_sp_metadata/${orgId}`
     return httpRequest(authUrl, integrationApiKey, path, "GET").then((httpResponse) => {
         if (httpResponse.statusCode === 401) {

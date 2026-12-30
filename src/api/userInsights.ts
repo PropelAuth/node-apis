@@ -10,7 +10,7 @@ import {
     UserReport,
     UserReportType,
 } from "../userInsights"
-import { formatQueryParameters, parseSnakeCaseToCamelCase, } from "../utils"
+import { formatQueryParameters, isValidPathSegmentName, parseSnakeCaseToCamelCase } from "../utils"
 
 const USER_REPORTS_PATH = "/api/backend/v1/user_report"
 const ORG_REPORTS_PATH = "/api/backend/v1/org_report"
@@ -24,6 +24,10 @@ export function fetchUserReport(
     reportInterval?: string,
     pagination?: ReportPagination,
 ): Promise<UserReport> {
+    if (!isValidPathSegmentName(reportType)) {
+        return Promise.reject(new Error("reportType is not a valid report type"))
+    }
+
     const request = {
         report_interval: reportInterval,
         page_size: pagination?.pageSize,
@@ -51,6 +55,10 @@ export function fetchOrgReport(
     reportInterval?: string,
     pagination?: ReportPagination,
 ): Promise<OrgReport> {
+    if (!isValidPathSegmentName(reportType)) {
+        return Promise.reject(new Error("reportType is not a valid report type"))
+    }
+
     const request = {
         report_interval: reportInterval,
         page_size: pagination?.pageSize,
@@ -79,6 +87,10 @@ export function fetchChartMetricData(
     startDate?: Date,
     endDate?: Date,
 ): Promise<ChartData> {
+    if (!isValidPathSegmentName(chartMetric)) {
+        return Promise.reject(new Error("chartMetric is not a valid chart metric"))
+    }
+
     const request = {
         cadence: cadence,
         start_date: startDate?.toISOString().slice(0, 10), // format to YYYY-MM-DD
