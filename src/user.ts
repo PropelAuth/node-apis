@@ -160,6 +160,7 @@ export type Org = {
     metadata: { [key: string]: any }
     customRoleMappingName?: string
     createdAt?: number
+    require2faBy?: number
 }
 
 export type Organization = {
@@ -180,6 +181,7 @@ export type Organization = {
     passwordRotationEnabled: boolean
     passwordRotationHistorySize: number
     passwordRotationPeriod: number
+    require2faBy?: number
 }
 
 export type CreatedOrg = {
